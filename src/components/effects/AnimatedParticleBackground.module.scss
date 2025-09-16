@@ -1,0 +1,70 @@
+@mixin dots($count) {
+  $text-shadow: ();
+  @for $i from 0 through $count {
+    $text-shadow: $text-shadow,
+                 (-.5+(random()) * 3) + em
+                 (-.5+(random()) * 3) + em
+                 7px
+                 hsla(random() * 360, 100%, 50%,.5);
+  }
+  text-shadow: $text-shadow;
+}
+
+@keyframes move {
+  from {
+    transform: rotate(0deg) scale(12) translateX(-20px);
+  }
+  to {
+    transform: rotate(360deg) scale(18) translateX(20px);
+  }
+}
+
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #123;
+}
+
+.particleLayer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 3em;
+  height: 3em;
+  font-size: 52px;
+  color: transparent;
+  mix-blend-mode: screen;
+  animation-name: move;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  &::before {
+    content: ".";
+  }
+}
+
+.layer1 {
+  @include dots(15);
+  animation-duration: 64s;
+  animation-delay: -27s;
+}
+
+.layer2 {
+  @include dots(15);
+  animation-duration: 63s;
+  animation-delay: -32s;
+}
+
+.layer3 {
+  @include dots(15);
+  animation-duration: 62s;
+  animation-delay: -23s;
+}
+
+.layer4 {
+  @include dots(15);
+  animation-duration: 61s;
+  animation-delay: -19s;
+}

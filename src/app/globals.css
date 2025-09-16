@@ -1,0 +1,672 @@
+@import "tailwindcss";
+
+/* --- Focus-Only Glowing Border CSS (CONSISTENT ACROSS THEMES) --- */
+@property --glow-deg {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: -90deg;
+}
+
+@property --clr-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a78bfa; /* violet-400 */
+}
+
+@property --clr-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #60a5fa; /* blue-400 */
+}
+
+@property --clr-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #818cf8; /* indigo-400 */
+}
+
+@property --clr-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f472b6; /* pink-400 */
+}
+
+/* --- Enhanced Dark Mode Styles with AMOLED Black --- */
+:root {
+  --bg-primary: linear-gradient(135deg, #e0f7fa, #f3e5f5, #e3f2fd);
+  --bg-glass: rgba(255, 255, 255, 0.4);
+  --bg-glass-hover: rgba(255, 255, 255, 0.5);
+  --border-glass: rgba(255, 255, 255, 0.2);
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --text-tertiary: #9ca3af;
+  --text-quaternary: #d1d5db;
+  --bg-input-base: white;
+  --bg-sidebar: rgba(255, 255, 255, 0.4);
+  --bg-message-bot: rgba(255, 255, 255, 0.4);
+  --text-message-bot: #374151;
+  --nav-hover: rgba(59, 130, 246, 0.1);
+  --nav-active: #3b82f6;
+  --input-text-color: #333;
+  --input-placeholder-color: #999;
+  --input-placeholder-focus-color: #bbb;
+}
+
+/* Enhanced AMOLED Dark mode with better glassmorphism */
+.dark {
+  --bg-primary: radial-gradient(ellipse at top, #0f0f23 0%, #000000 70%);
+  --bg-glass: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.05)
+  );
+  --bg-glass-hover: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15),
+    rgba(255, 255, 255, 0.08)
+  );
+  --border-glass: rgba(255, 255, 255, 0.18);
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.6),
+    0 2px 16px 0 rgba(255, 255, 255, 0.05);
+  --text-primary: #ffffff;
+  --text-secondary: #e5e5e5;
+  --text-tertiary: #a3a3a3;
+  --text-quaternary: #737373;
+  --bg-input-base: rgba(15, 15, 15, 0.95);
+  --bg-sidebar: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.06)
+  );
+  --bg-message-bot: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.04)
+  );
+  --text-message-bot: #f5f5f5;
+  --nav-hover: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15),
+    rgba(255, 255, 255, 0.08)
+  );
+  --nav-active: #3b82f6;
+  --input-text-color: #ffffff;
+  --input-placeholder-color: #a3a3a3;
+  --input-placeholder-focus-color: #737373;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 100vh;
+}
+
+/* Enhanced glass card styles with better depth */
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  box-shadow: var(--shadow-glass);
+  color: var(--text-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Add subtle inner glow to glass cards */
+.glass-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  opacity: 0.6;
+  z-index: 1;
+}
+
+/* Enhanced sidebar with premium glass effect */
+aside.glass-card {
+  background: var(--bg-sidebar);
+  backdrop-filter: blur(25px) saturate(200%);
+  -webkit-backdrop-filter: blur(25px) saturate(200%);
+  border: 1px solid var(--border-glass);
+  border-radius: 24px;
+  box-shadow: var(--shadow-glass), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  margin: 8px;
+  height: calc(100vh - 16px);
+}
+
+/* INPUT WRAPPER - CONSISTENT ACROSS BOTH THEMES */
+.input-wrapper {
+  --gradient-glow: var(--clr-1), var(--clr-2), var(--clr-3), var(--clr-4),
+    var(--clr-1);
+  --border-width: 3px;
+  --glow-size: 2rem;
+  --glow-intensity: 0.05;
+
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+  transition: all 0.3s ease;
+
+  /* Consistent background across themes */
+  background: var(--bg-input-base);
+  border: var(--border-width) solid rgba(200, 200, 200, 0.3);
+}
+
+/* Dark mode input background */
+.dark .input-wrapper {
+  border: var(--border-width) solid var(--border-glass);
+}
+
+/* FOCUS-ONLY state - CONSISTENT glowing border effect for both themes */
+.input-wrapper:focus-within {
+  border: var(--border-width) solid transparent;
+  background: 
+    /* Inner background (padding-box) - theme aware */ linear-gradient(
+        var(--bg-input-base),
+        var(--bg-input-base)
+      )
+      padding-box,
+    /* Border background (border-box) - animated gradient - SAME FOR BOTH */
+      conic-gradient(from var(--glow-deg), var(--gradient-glow)) border-box;
+
+  /* Start animation */
+  animation: glow 5s infinite linear;
+}
+
+/* Extended outer glow effect - CONSISTENT for both themes */
+.input-wrapper:focus-within::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -3rem;
+  border-radius: inherit;
+  background: radial-gradient(circle, transparent 40%, transparent 100%),
+    conic-gradient(from var(--glow-deg), var(--gradient-glow));
+  filter: blur(var(--glow-size));
+  opacity: var(--glow-intensity);
+  animation: glow 5s infinite linear;
+}
+
+/* Additional softer outer glow layer - CONSISTENT for both themes */
+.input-wrapper:focus-within::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -4rem;
+  border-radius: inherit;
+  background: conic-gradient(from var(--glow-deg), var(--gradient-glow));
+  filter: blur(3rem);
+  opacity: 0.02;
+  animation: glow 5s infinite linear;
+}
+
+/* Animation keyframe - SAME FOR BOTH THEMES */
+@keyframes glow {
+  100% {
+    --glow-deg: 270deg;
+  }
+}
+
+/* Input styling - theme aware */
+#messageInput {
+  background: transparent !important;
+  border: none;
+  outline: none;
+  transition: all 0.3s ease;
+  color: var(--input-text-color);
+}
+
+/* Placeholder styling - theme aware */
+#messageInput::placeholder {
+  color: var(--input-placeholder-color);
+  transition: color 0.3s ease;
+}
+
+/* Placeholder color change during focus - theme aware */
+.input-wrapper:focus-within #messageInput::placeholder {
+  color: var(--input-placeholder-focus-color);
+}
+/* END OF INPUT WRAPPER CONSISTENT CODE */
+
+/* Enhanced navigation items */
+.nav-item {
+  background: transparent;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  color: var(--text-tertiary);
+}
+
+.nav-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--nav-hover);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: inherit;
+}
+
+.nav-item:hover::before {
+  opacity: 1;
+}
+
+.nav-item:hover {
+  border-color: var(--border-glass);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  background: var(--nav-hover) !important;
+  color: var(--nav-active) !important;
+}
+
+.nav-item.bg-blue-600 {
+  background: var(--nav-active) !important;
+  color: white !important;
+}
+
+/* Enhanced chat history items */
+.chat-history-item {
+  background: transparent;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.chat-history-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg-glass-hover);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: inherit;
+}
+
+.chat-history-item:hover::before {
+  opacity: 1;
+}
+
+.chat-history-item:hover {
+  border-color: var(--border-glass);
+  transform: translateX(8px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  background: var(--bg-glass-hover);
+}
+
+.chat-history-item.active {
+  background: linear-gradient(
+    135deg,
+    rgba(59, 130, 246, 0.2),
+    rgba(59, 130, 246, 0.1)
+  );
+  border-color: rgba(59, 130, 246, 0.4);
+  border-left: 4px solid #3b82f6;
+}
+
+/* Delete button styles */
+.delete-chat-btn {
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+  color: var(--text-tertiary);
+}
+
+.chat-history-item:hover .delete-chat-btn {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.delete-chat-btn:hover {
+  color: #ef4444; /* red-500 */
+}
+
+/* Enhanced message bubbles */
+.glass-card.rounded-2xl.rounded-tl-none {
+  background: var(--bg-message-bot);
+  backdrop-filter: blur(15px) saturate(150%);
+  -webkit-backdrop-filter: blur(15px) saturate(150%);
+  border: 1px solid var(--border-glass);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--text-message-bot);
+}
+
+/* Enhanced quick action buttons */
+.quick-action-btn {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  border-radius: 25px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+.quick-action-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+}
+
+.quick-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  background: var(--bg-glass-hover);
+}
+
+/* Enhanced theme toggle */
+.theme-toggle {
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-glass);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  color: var(--text-tertiary) !important;
+}
+
+.theme-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg-glass-hover);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: inherit;
+}
+
+.theme-toggle:hover::before {
+  opacity: 1;
+}
+
+.theme-toggle:hover {
+  transform: rotate(180deg) scale(1.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  background: var(--bg-glass-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Enhanced scrollbar with glass effect for dark mode */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.1)
+  );
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.2)
+  );
+}
+
+/* Message animations */
+.message-enter {
+  animation: messageSlide 0.3s ease-out;
+}
+@keyframes messageSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Typing indicator */
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+}
+.typing-indicator span {
+  height: 8px;
+  width: 8px;
+  background-color: #5e72e4;
+  border-radius: 50%;
+  display: inline-block;
+  margin: 0 2px;
+  animation: typing 1.4s infinite;
+}
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  30% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+/* Style for smooth transition on the sidebar */
+#chatHistorySection {
+  transition: width 0.3s ease-in-out, padding 0.3s ease-in-out;
+}
+
+/* Fix all hardcoded text colors */
+.text-gray-800,
+h1.text-gray-800 {
+  color: var(--text-primary) !important;
+}
+
+.text-gray-700,
+.glass-card p.text-gray-700 {
+  color: var(--text-message-bot) !important;
+}
+
+.text-gray-600,
+p.text-gray-600 {
+  color: var(--text-secondary) !important;
+}
+
+.text-gray-500 {
+  color: var(--text-tertiary) !important;
+}
+
+/* Fix all heading colors */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text-primary) !important;
+}
+
+/* Fix specific elements */
+#chats-heading {
+  color: var(--text-primary) !important;
+}
+
+/* Fix chat history item text */
+.chat-history-item h3 {
+  color: var(--text-primary) !important;
+}
+
+.chat-history-item .text-xs.text-gray-500 {
+  color: var(--text-quaternary) !important;
+}
+
+.chat-history-item .text-sm.text-gray-600 {
+  color: var(--text-secondary) !important;
+}
+
+/* Fix timestamps */
+.text-xs.text-gray-500 {
+  color: var(--text-quaternary) !important;
+}
+
+/* Fix "Online • Always here to help" text */
+.text-xs.text-gray-600 {
+  color: var(--text-secondary) !important;
+}
+
+/* Fix "Quick actions:" label */
+.text-sm.text-gray-600 {
+  color: var(--text-secondary) !important;
+}
+
+/* Fix empty state text */
+#emptyState h3 {
+  color: var(--text-primary) !important;
+}
+
+#emptyState p {
+  color: var(--text-secondary) !important;
+}
+
+/* Fix button colors */
+button.text-gray-500 {
+  color: var(--text-tertiary) !important;
+}
+
+button.text-gray-500:hover {
+  color: var(--text-secondary) !important;
+  background: var(--bg-glass-hover) !important;
+}
+
+/* Fix header button colors */
+.hover\:text-gray-800:hover {
+  color: var(--text-primary) !important;
+}
+
+/* Enhanced border fixes */
+[class*="border-white/"] {
+  border-color: var(--border-glass) !important;
+}
+
+[class*="hover:bg-white/"]:hover {
+  background: var(--bg-glass-hover) !important;
+}
+
+[class*="bg-white/"]:not(:hover) {
+  background: var(--bg-glass) !important;
+}
+
+/* Fix hover states with proper CSS escaping for Tailwind classes */
+.hover\:bg-white\/30:hover {
+  background: var(--bg-glass-hover) !important;
+}
+
+.hover\:bg-white\/50:hover {
+  background: var(--bg-glass-hover) !important;
+}
+
+/* Enhanced hover effects for buttons */
+button:hover {
+  transform: translateY(-1px);
+}
+
+/* Icon transitions */
+#sunIcon,
+#moonIcon {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Profile image border fix for dark mode */
+.dark img.border-white {
+  border-color: var(--border-glass) !important;
+}
+
+/* Add floating animation to some glass elements */
+
+/* Input focus effect from user HTML */
+.form-input:focus {
+  box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.2);
+}
+
+/* Button hover effect from user HTML */
+.btn-primary {
+  transition: all 0.3s ease;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(94, 114, 228, 0.4);
+}
+
+/* Social button hover from user HTML */
+.social-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Reusable component styles */
+.form-input {
+  @apply w-full px-4 py-3 rounded-lg border border-white/30 bg-white/20 dark:border-white/20 dark:bg-white/10 focus:outline-none focus:border-blue-400 transition-colors placeholder-gray-500 dark:placeholder-gray-400;
+}
+
+.btn-primary {
+  @apply bg-gradient-to-r from-blue-500 to-purple-500 text-white py-2 px-4 rounded-lg font-semibold hover:from-blue-600 hover:to-purple-600 transition-all;
+}
