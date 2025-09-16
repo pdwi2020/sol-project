@@ -59,6 +59,7 @@ export function useChat(userId?: string) {
         createdAt: doc.data().createdAt,
       }));
       setChatSessions(sessions);
+      // Only set active session if none is currently selected
       if (!activeSessionId && sessions.length > 0) {
         setActiveSessionId(sessions[0].id);
       }
@@ -66,7 +67,7 @@ export function useChat(userId?: string) {
     });
 
     return () => unsubscribe();
-  }, [userId, activeSessionId]);
+  }, [userId]); // Removed activeSessionId dependency
 
   useEffect(() => {
     if (!activeSessionId) {
@@ -125,7 +126,7 @@ export function useChat(userId?: string) {
         status: 'pending'
       });
       const apiUrl = process.env.NEXT_PUBLIC_API_URL!;
-      await fetch(apiUrl, {
+      const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -137,6 +138,9 @@ export function useChat(userId?: string) {
           },
         }),
       });
+      if (!response.ok) {
+        console.error('API request failed:', response.status, response.statusText);
+      }
     } catch (error) {
       console.error("Failed to send message:", error);
     } finally {

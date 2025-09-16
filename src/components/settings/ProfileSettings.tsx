@@ -1,12 +1,43 @@
 // components/settings/ProfileSettings.tsx
 "use client";
+import { useState } from "react";
 import SettingsCard from "./SettingsCard";
+import { useProfile } from "@/hooks/useProfile";
 
 export default function ProfileSettings() {
-  const handleSubmit = (e: React.FormEvent) => {
+  const { profile, updateProfile, loading } = useProfile();
+  const [formData, setFormData] = useState({
+    name: profile?.name || '',
+    email: profile?.email || '',
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Profile settings saved!");
+    const success = await updateProfile(formData);
+    if (success) {
+      alert("Profile settings saved!");
+    } else {
+      alert("Failed to save profile settings");
+    }
   };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.id]: e.target.value
+    }));
+  };
+
+  if (loading) {
+    return (
+      <SettingsCard title="Profile" description="Loading...">
+        <div className="animate-pulse space-y-4">
+          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
+          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
+        </div>
+      </SettingsCard>
+    );
+  }
 
   return (
     <SettingsCard
@@ -17,13 +48,25 @@ export default function ProfileSettings() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           <label htmlFor="name" className="text-sm font-medium">Full Name</label>
           <div className="sm:col-span-2">
-            <input type="text" id="name" defaultValue="Amanda" className="form-input" />
+            <input 
+              type="text" 
+              id="name" 
+              value={formData.name}
+              onChange={handleInputChange}
+              className="form-input" 
+            />
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           <label htmlFor="email" className="text-sm font-medium">Email</label>
           <div className="sm:col-span-2">
-            <input type="email" id="email" defaultValue="amanda@example.com" className="form-input" />
+            <input 
+              type="email" 
+              id="email" 
+              value={formData.email}
+              onChange={handleInputChange}
+              className="form-input" 
+            />
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">

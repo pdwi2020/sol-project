@@ -24,7 +24,7 @@ const NavItem = ({ link, isActive }: { link: any; isActive: boolean }) => (
       isActive ? "text-blue-500 bg-blue-500/10" : "text-gray-500 dark:text-gray-400"
     }`}
   >
-    <FontAwesomeIcon icon={link.icon} className="text-xl mb-1" />
+    <FontAwesomeIcon icon={link.icon} className="text-xl mb-1" suppressHydrationWarning />
     <span className="text-xs font-medium">{link.name}</span>
   </Link>
 );

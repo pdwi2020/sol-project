@@ -12,28 +12,58 @@ import MicRecorder from 'mic-recorder-to-mp3';
 // --- SUB-COMPONENTS for clarity ---
 
 function MessageBubble({ msg }: { msg: any }) {
-  const isUserMessage = (msg.aiMessage as string) === "" || (msg.aiMessage as string) == null;
-  const textToShow = isUserMessage ? msg.userMessage : msg.aiMessage;
+  const hasUserMessage = msg.userMessage && msg.userMessage.trim() !== "";
+  const hasAiMessage = msg.aiMessage && msg.aiMessage.trim() !== "";
+  
   return (
-    <div className={`flex items-start space-x-3 ${isUserMessage ? "justify-end" : ""}`}>
-      {!isUserMessage && <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0"><FontAwesomeIcon icon={faRobot} className="text-white text-sm" /></div>}
-      <div className="max-w-md lg:max-w-lg">
-        <div className={`${isUserMessage ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-tr-none ml-auto" : "glass-card rounded-tl-none"} rounded-2xl p-3 shadow-sm`}>
-          <p className="whitespace-pre-wrap break-words">{textToShow}</p>
+    <div className="space-y-3">
+      {/* User Message */}
+      {hasUserMessage && (
+        <div className="flex items-start space-x-3 justify-end">
+          <div className="max-w-md lg:max-w-lg">
+            <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-2xl rounded-tr-none p-3 shadow-sm ml-auto">
+              <p className="whitespace-pre-wrap break-words">{msg.userMessage}</p>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+      
+      {/* AI Message */}
+      {hasAiMessage && (
+        <div className="flex items-start space-x-3">
+          <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+            <FontAwesomeIcon icon={faRobot} className="text-white text-sm" />
+          </div>
+          <div className="max-w-md lg:max-w-lg">
+            <div className="glass-card rounded-2xl rounded-tl-none p-3 shadow-sm">
+              <p className="whitespace-pre-wrap break-words">{msg.aiMessage}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function ChatArea({ sessionId }: { sessionId?: string }) {
+function ChatArea({ 
+  sessionId, 
+  messages, 
+  chatLoading, 
+  isSending, 
+  sendMessage, 
+  sendVoiceMessage 
+}: { 
+  sessionId?: string;
+  messages: any[];
+  chatLoading: boolean;
+  isSending: boolean;
+  sendMessage: (message: string) => Promise<void>;
+  sendVoiceMessage: (blob: Blob) => Promise<void>;
+}) {
   const [inputValue, setInputValue] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const recorderRef = useRef<MicRecorder | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const { user } = useAuth();
-  const { messages, loading: chatLoading, isSending, sendMessage, sendVoiceMessage } = useChat(user?.uid);
 
   useEffect(() => { recorderRef.current = new MicRecorder({ bitRate: 128 }); }, []);
   const scrollToBottom = useCallback(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, []);
@@ -96,7 +126,17 @@ function ChatArea({ sessionId }: { sessionId?: string }) {
 
 export default function ChatWindow() {
   const { user, loading: authLoading } = useAuth();
-  const { chatSessions, activeSessionId, createChatSession, switchChatSession } = useChat(user?.uid);
+  const { 
+    messages, 
+    chatSessions, 
+    activeSessionId, 
+    loading: chatLoading,
+    isSending,
+    sendMessage,
+    sendVoiceMessage,
+    createChatSession, 
+    switchChatSession 
+  } = useChat(user?.uid);
   const [isHistoryCollapsed, setIsHistoryCollapsed] = useState(false);
   const [showChat, setShowChat] = useState(true);
 
@@ -150,7 +190,14 @@ export default function ChatWindow() {
           </div>
         </div>
         
-        <ChatArea sessionId={activeSessionId || undefined} />
+        <ChatArea 
+          sessionId={activeSessionId || undefined}
+          messages={messages}
+          chatLoading={chatLoading}
+          isSending={isSending}
+          sendMessage={sendMessage}
+          sendVoiceMessage={sendVoiceMessage}
+        />
 
       </div>
     </div>

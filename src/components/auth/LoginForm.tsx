@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react"; // Import useEffect
+import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEnvelope, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import PasswordField from "./PasswordField";
@@ -12,7 +12,14 @@ import { useAuth } from "@/hooks/useAuth"; // Import the new hook
 
 export default function LoginForm({ onSwitch }: { onSwitch: () => void }) {
   const router = useRouter();
-  const { user, loading } = useAuth(); // Use our hook
+  const { user, loading, signInWithEmail } = useAuth();
+  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [authLoading, setAuthLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
   // This effect runs when the 'user' object changes.
   useEffect(() => {
@@ -23,11 +30,17 @@ export default function LoginForm({ onSwitch }: { onSwitch: () => void }) {
     }
   }, [user, router]);
 
-  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // The form submission doesn't need to do anything itself.
-    // The useAuth hook handles the sign-in, and the useEffect handles the redirect.
-    // This just prevents the page from reloading.
+    setError('');
+    setAuthLoading(true);
+    
+    const result = await signInWithEmail(formData.email, formData.password);
+    
+    if (!result.success) {
+      setError(result.error || 'Login failed');
+    }
+    setAuthLoading(false);
   };
 
   return (
@@ -38,12 +51,27 @@ export default function LoginForm({ onSwitch }: { onSwitch: () => void }) {
       </div>
 
       <form onSubmit={handleLogin} className="text-left">
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg text-red-700 dark:text-red-300 text-sm">
+            {error}
+          </div>
+        )}
+        
         <div className="mb-4">
           <label htmlFor="login-email" className="block text-sm font-medium mb-2 text-gray-800 dark:text-gray-100">
             Email Address
           </label>
           <div className="relative">
-            <input id="login-email" type="email" className="form-input" placeholder="you@example.com" required />
+            <input 
+              id="login-email" 
+              name="email"
+              type="email" 
+              value={formData.email}
+              onChange={handleInputChange}
+              className="form-input" 
+              placeholder="you@example.com" 
+              required 
+            />
             <FontAwesomeIcon icon={faEnvelope} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           </div>
         </div>
@@ -52,7 +80,15 @@ export default function LoginForm({ onSwitch }: { onSwitch: () => void }) {
           <label className="block text-sm font-medium mb-2 text-gray-800 dark:text-gray-100">
             Password
           </label>
-          <PasswordField placeholder="••••••••" />
+          <input
+            name="password"
+            type="password"
+            value={formData.password}
+            onChange={handleInputChange}
+            className="form-input w-full px-4 py-3 rounded-lg border border-white/30 bg-white/20 dark:border-white/20 dark:bg-white/10 focus:outline-none focus:border-blue-400 transition-colors placeholder-gray-500 dark:placeholder-gray-400"
+            placeholder="••••••••"
+            required
+          />
         </div>
 
         <div className="flex items-center justify-between mb-6">
@@ -65,8 +101,8 @@ export default function LoginForm({ onSwitch }: { onSwitch: () => void }) {
           </Link>
         </div>
 
-        <button type="submit" disabled={loading} className="btn-primary w-full py-3 rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center">
-          {loading ? <FontAwesomeIcon icon={faSpinner} spin /> : "Sign In"}
+        <button type="submit" disabled={loading || authLoading} className="btn-primary w-full py-3 rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center">
+          {(loading || authLoading) ? <FontAwesomeIcon icon={faSpinner} spin /> : "Sign In"}
         </button>
       </form>
 

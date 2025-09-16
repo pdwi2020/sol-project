@@ -28,11 +28,11 @@ export default function Header({
       </div>
       <div className="flex items-center space-x-2 sm:space-x-4">
         <button className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/10 hover:text-gray-800 dark:hover:text-gray-200">
-          <FontAwesomeIcon icon={faSearch} className="text-xl" />
+          <FontAwesomeIcon icon={faSearch} className="text-xl" suppressHydrationWarning />
         </button>
         <ThemeToggle />
         <button className="hidden sm:block p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/10 hover:text-gray-800 dark:hover:text-gray-200">
-          <FontAwesomeIcon icon={faFilter} className="text-xl" />
+          <FontAwesomeIcon icon={faFilter} className="text-xl" suppressHydrationWarning />
         </button>
 
         {/* Profile Icon and Dropdown Wrapper */}

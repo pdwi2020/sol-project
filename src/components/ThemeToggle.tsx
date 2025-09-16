@@ -22,7 +22,7 @@ export default function ThemeToggle() {
       className="theme-toggle p-3 rounded-full text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/10 hover:text-gray-800 dark:hover:text-gray-200"
       aria-label="Toggle theme"
     >
-      <FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} className="w-6 h-6" />
+      <FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} className="w-6 h-6" suppressHydrationWarning />
     </button>
   );
 }

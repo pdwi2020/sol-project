@@ -3,7 +3,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useAuth } from "@/hooks/useAuth";
 import {
   faEnvelope,
   faUser,
@@ -14,12 +16,33 @@ import SocialButtons from "./SocialButtons";
 
 export default function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
   const router = useRouter();
+  const { signUpWithEmail } = useAuth();
+  const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // In a real app, you'd have signup logic here.
-    // For now, we'll just redirect to the dashboard.
-    router.push("/dashboard");
+    setError('');
+    
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+    
+    setLoading(true);
+    const result = await signUpWithEmail(formData.name, formData.email, formData.password);
+    
+    if (result.success) {
+      router.push("/dashboard");
+    } else {
+      setError(result.error || 'Registration failed');
+    }
+    setLoading(false);
   };
 
   return (
@@ -42,6 +65,12 @@ export default function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
       </div>
 
       <form onSubmit={handleSignup} className="text-left">
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg text-red-700 dark:text-red-300 text-sm">
+            {error}
+          </div>
+        )}
+        
         {/* Name Input */}
         <div className="mb-4">
           <label
@@ -53,7 +82,10 @@ export default function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
           <div className="relative">
             <input
               id="signup-name"
+              name="name"
               type="text"
+              value={formData.name}
+              onChange={handleInputChange}
               className="form-input w-full px-4 py-3 rounded-lg border border-white/30 bg-white/20 dark:border-white/20 dark:bg-white/10 focus:outline-none focus:border-blue-400 transition-colors placeholder-gray-500 dark:placeholder-gray-400"
               placeholder="John Doe"
               required
@@ -75,7 +107,10 @@ export default function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
           <div className="relative">
             <input
               id="signup-email"
+              name="email"
               type="email"
+              value={formData.email}
+              onChange={handleInputChange}
               className="form-input w-full px-4 py-3 rounded-lg border border-white/30 bg-white/20 dark:border-white/20 dark:bg-white/10 focus:outline-none focus:border-blue-400 transition-colors placeholder-gray-500 dark:placeholder-gray-400"
               placeholder="you@example.com"
               required
@@ -91,13 +126,29 @@ export default function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
           <label className="block text-sm font-medium mb-2 text-gray-800 dark:text-gray-100">
             Password
           </label>
-          <PasswordField placeholder="••••••••" />
+          <input
+            name="password"
+            type="password"
+            value={formData.password}
+            onChange={handleInputChange}
+            className="form-input w-full px-4 py-3 rounded-lg border border-white/30 bg-white/20 dark:border-white/20 dark:bg-white/10 focus:outline-none focus:border-blue-400 transition-colors placeholder-gray-500 dark:placeholder-gray-400"
+            placeholder="••••••••"
+            required
+          />
         </div>
         <div className="mb-6">
           <label className="block text-sm font-medium mb-2 text-gray-800 dark:text-gray-100">
             Confirm Password
           </label>
-          <PasswordField placeholder="••••••••" />
+          <input
+            name="confirmPassword"
+            type="password"
+            value={formData.confirmPassword}
+            onChange={handleInputChange}
+            className="form-input w-full px-4 py-3 rounded-lg border border-white/30 bg-white/20 dark:border-white/20 dark:bg-white/10 focus:outline-none focus:border-blue-400 transition-colors placeholder-gray-500 dark:placeholder-gray-400"
+            placeholder="••••••••"
+            required
+          />
         </div>
 
         <div className="mb-6">
@@ -127,9 +178,10 @@ export default function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
         </div>
         <button
           type="submit"
-          className="btn-primary w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-lg font-semibold hover:from-blue-600 hover:to-purple-600"
+          disabled={loading}
+          className="btn-primary w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-lg font-semibold hover:from-blue-600 hover:to-purple-600 disabled:opacity-50"
         >
-          Create Account
+          {loading ? 'Creating Account...' : 'Create Account'}
         </button>
       </form>
 

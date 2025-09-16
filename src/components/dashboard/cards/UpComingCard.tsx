@@ -1,32 +1,47 @@
 // components/dashboard/cards/UpcomingCard.tsx
 import GlassCard from "../ui/GlassCard";
+import { useAppointments } from "@/hooks/useAppointments";
 
-// Data can be fetched from an API in a real app
-const appointments = [
-  {
-    name: "Dr. McCoy",
-    role: "Psychotherapist",
-    time: "12:00",
-    date: "Today",
-    initial: "M",
-  },
-  {
-    name: "Darlene Robertson",
-    role: "Family therapist",
-    time: "18:30",
-    date: "24 Aug",
-    initial: "R",
-  },
-  {
-    name: "Dr. McCoy",
-    role: "Psychotherapist",
-    time: "12:00",
-    date: "28 Aug",
-    initial: "M",
-  },
-];
+function formatDate(date: any): string {
+  if (!date) return '';
+  const appointmentDate = typeof date.toDate === 'function' ? date.toDate() : new Date(date);
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  
+  if (appointmentDate.toDateString() === today.toDateString()) {
+    return 'Today';
+  } else if (appointmentDate.toDateString() === tomorrow.toDateString()) {
+    return 'Tomorrow';
+  } else {
+    return appointmentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+}
 
 export default function UpcomingCard() {
+  const { appointments, loading, error } = useAppointments();
+
+  if (error) {
+    return (
+      <GlassCard className="md:col-span-2 xl:col-span-1 xl:row-span-2 flex flex-col">
+        <p className="font-semibold text-gray-600 dark:text-gray-300">Upcoming</p>
+        <p className="text-sm text-red-500 mt-2">Could not load appointments</p>
+      </GlassCard>
+    );
+  }
+
+  if (loading) {
+    return (
+      <GlassCard className="md:col-span-2 xl:col-span-1 xl:row-span-2 flex flex-col">
+        <p className="font-semibold text-gray-600 dark:text-gray-300">Upcoming</p>
+        <div className="mt-4 space-y-4 animate-pulse">
+          <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded"></div>
+          <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded"></div>
+        </div>
+      </GlassCard>
+    );
+  }
+
   return (
     <GlassCard className="md:col-span-2 xl:col-span-1 xl:row-span-2 flex flex-col">
       <p className="font-semibold text-gray-600 dark:text-gray-300">Upcoming</p>
@@ -63,8 +78,8 @@ export default function UpcomingCard() {
       </div>
 
       <div className="space-y-4 flex-1">
-        {appointments.map((appt, index) => (
-          <div key={index} className="flex items-center gap-x-3">
+        {appointments.slice(0, 3).map((appt, index) => (
+          <div key={appt.id || index} className="flex items-center gap-x-3">
             <img
               src={`https://placehold.co/40x40/e2e8f0/64748b?text=${appt.initial}`}
               className="w-10 h-10 rounded-full"
@@ -76,7 +91,7 @@ export default function UpcomingCard() {
             </div>
             <div className="ml-auto text-right">
               <p className="font-semibold text-sm">{appt.time}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{appt.date}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{formatDate(appt.date)}</p>
             </div>
           </div>
         ))}

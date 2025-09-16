@@ -10,6 +10,7 @@ import {
   faBookmark,
   faCog,
   faUser,
+  faDatabase,
 } from "@fortawesome/free-solid-svg-icons";
 
 const navLinks = [
@@ -30,7 +31,7 @@ export default function Sidebar({ pathname }: { pathname: string }) {
           isActive ? "bg-blue-600 text-white" : "text-gray-500 dark:text-gray-400"
         }`}
       >
-        <FontAwesomeIcon icon={link.icon} className="text-xl" />
+        <FontAwesomeIcon icon={link.icon} className="text-xl" suppressHydrationWarning />
       </Link>
     );
   };
@@ -41,7 +42,7 @@ export default function Sidebar({ pathname }: { pathname: string }) {
     >
       <div className="flex flex-col items-center gap-y-8">
         <Link href="/dashboard" className="text-blue-500">
-          <FontAwesomeIcon icon={faHeart} className="text-3xl" />
+          <FontAwesomeIcon icon={faHeart} className="text-3xl" suppressHydrationWarning />
         </Link>
         <nav className="flex flex-col items-center gap-y-6">
           {navLinks.map((link) => (
@@ -50,11 +51,14 @@ export default function Sidebar({ pathname }: { pathname: string }) {
         </nav>
       </div>
       <div className="flex flex-col items-center gap-y-6">
+        <Link href="/dashboard-admin" title="Dashboard Data" className={`p-3 rounded-xl transition-colors ${pathname === '/dashboard-admin' ? 'bg-blue-600 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400'}`}>
+          <FontAwesomeIcon icon={faDatabase} className="text-xl" suppressHydrationWarning />
+        </Link>
         <Link href="/settings" title="Settings" className={`p-3 rounded-xl transition-colors ${pathname === '/settings' ? 'bg-blue-600 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400'}`}>
-          <FontAwesomeIcon icon={faCog} className="text-xl" />
+          <FontAwesomeIcon icon={faCog} className="text-xl" suppressHydrationWarning />
         </Link>
         <Link href="/profile" title="Profile" className={`p-3 rounded-xl transition-colors ${pathname === '/profile' ? 'bg-blue-600 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400'}`}>
-          <FontAwesomeIcon icon={faUser} className="text-xl" />
+          <FontAwesomeIcon icon={faUser} className="text-xl" suppressHydrationWarning />
         </Link>
       </div>
     </aside>
